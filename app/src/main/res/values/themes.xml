@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ElFilosofo" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#DC2626</item>
+        <item name="colorPrimaryVariant">#991B1B</item>
+        <item name="colorSecondary">#F59E0B</item>
+    </style>
+</resources>

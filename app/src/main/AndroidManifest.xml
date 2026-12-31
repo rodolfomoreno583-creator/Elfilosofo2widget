@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ElFilosofo">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Widget compacto: 2 espacios (2x2) -->
+        <receiver
+            android:name=".FilosofoWidget2Spaces"
+            android:exported="true"
+            android:label="@string/widget_name_2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.elfilosofo.widget.ACTION_TOGGLE_QUOTE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_2" />
+        </receiver>
+
+        <!-- Widget amplio: 4 espacios (4x2) -->
+        <receiver
+            android:name=".FilosofoWidget4Spaces"
+            android:exported="true"
+            android:label="@string/widget_name_4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.elfilosofo.widget.ACTION_TOGGLE_QUOTE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_4" />
+        </receiver>
+
+    </application>
+</manifest>

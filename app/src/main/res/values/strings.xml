@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">El Filósofo</string>
+    <string name="widget_name_2">El Filósofo (2 espacios)</string>
+    <string name="widget_desc_2">Mascota mexicana compacta con sombrero amarillo, pulque, fauna y 100 frases.</string>
+    <string name="widget_name_4">El Filósofo (4 espacios)</string>
+    <string name="widget_desc_4">Escena amplia con fogata viva, zopilote, alebrije, ratón, tecolote y 100 frases.</string>
+    <string name="btn_change_quote">Cambiar frase</string>
+    <string name="btn_switch_size">Ver 2 / 4 esp.</string>
+    <string name="btn_language">Idioma: ES / EN</string>
+    <string name="guide_text">Cómo poner el widget en tu inicio:\n\n1. Mantén presionado un espacio vacío de tu pantalla principal.\n2. Toca Widgets y busca «El Filósofo».\n3. Elige el de 2 espacios o 4 espacios y suéltalo.\n4. Toca la mascota para ocultar su pensamiento y vuelve a tocarla para ver otra frase mexicana.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">The Philosopher</string>
+    <string name="widget_name_2">The Philosopher (2 spaces)</string>
+    <string name="widget_desc_2">Compact Mexican mascot with yellow sombrero, pulque, desert wildlife and 100 quotes.</string>
+    <string name="widget_name_4">The Philosopher (4 spaces)</string>
+    <string name="widget_desc_4">Wide scene with animated campfire, vulture, alebrije lizard, mouse, owl and 100 quotes.</string>
+    <string name="btn_change_quote">Next quote</string>
+    <string name="btn_switch_size">View 2 / 4 spaces</string>
+    <string name="btn_language">Language: ES / EN</string>
+    <string name="guide_text">How to add the widget to your home screen:\n\n1. Press and hold an empty spot on your home screen.\n2. Tap Widgets and find «The Philosopher».\n3. Choose 2 spaces or 4 spaces and drop it.\n4. Tap the mascot to hide its thought bubble and tap again for a new Mexican quote.</string>
+</resources>
