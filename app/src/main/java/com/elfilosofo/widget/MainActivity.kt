@@ -98,6 +98,7 @@ class MainActivity : AppCompatActivity() {
             isWide = isWide,
             woodCount = 4,
             frameIndex = frame,
+            burstFrame = (frame % 32) + 1,
             lang = lang
         )
         preview.setImageBitmap(bmp)

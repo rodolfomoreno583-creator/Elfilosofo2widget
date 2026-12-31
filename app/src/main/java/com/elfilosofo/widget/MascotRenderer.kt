@@ -17,6 +17,7 @@ object MascotRenderer {
         isWide: Boolean,
         woodCount: Int,
         frameIndex: Int = 0,
+        burstFrame: Int = 0,
         lang: String = "es",
         nowMillis: Long = System.currentTimeMillis()
     ): Bitmap {
@@ -45,11 +46,14 @@ object MascotRenderer {
         val charX = if (isWide) 128f else 125f
 
         // Phase animation factors
-        val f = frameIndex.toFloat()
-        val flameSway = sin(f * 1.4f) * 5.5f
-        val flameStretch = 1f + sin(f * 2.1f) * 0.14f
-        val shiverX = if (!isDay) sin(f * 2.7f) * 2.4f else 0f
-        val shiverY = if (!isDay) abs(cos(f * 3.1f)) * 1.1f else 0f
+        val isBurst = burstFrame in 1..32
+        val b = burstFrame.toFloat()
+        val f = if (isBurst) b else frameIndex.toFloat()
+        val flameSway = if (isBurst) sin(b * 1.35f) * 7.5f else sin(f * 0.5f) * 1.5f
+        val flameStretch = if (isBurst) 1f + sin(b * 1.9f) * 0.18f else 1f
+        val shiverX = if (!isDay && isBurst) sin(b * 2.8f) * 2.8f else 0f
+        val shiverY = if (!isDay && isBurst) abs(cos(b * 3.2f)) * 1.2f else 0f
+        val manWoodLean = if (isDay && isBurst) sin((b / 32f) * PI.toFloat()) * 14f else 0f
 
         // 1. Stars / Moon (Night) or Sun Arc (Day)
         if (isDay) {
@@ -67,13 +71,17 @@ object MascotRenderer {
             p.color = Color.parseColor("#FEF08A")
             canvas.drawCircle(sunX, sunY, 17f, p)
 
-            // Occasional flying ZOPILOTE (turkey vulture) during the day!
-            val vultureCycle = frameIndex % 18
-            if (vultureCycle in 2..14) {
-                val vx = logicalW - (vultureCycle - 2) * (logicalW / 12f)
-                val vy = 48f + sin(vultureCycle * 0.8f) * 8f
-                val wingFlap = sin(vultureCycle * 1.9f) * 7f
-                drawZopilote(canvas, p, vx, vy, wingFlap)
+            // ZOPILOTE: perched on cactus when idle, flies across sky during 8s tap burst!
+            val zCactusX = charX - 48f
+            val zCactusY = groundY - 118f
+            if (!isBurst) {
+                drawZopilote(canvas, p, zCactusX, zCactusY, 0f, perched = true)
+            } else {
+                val t = (burstFrame - 1) / 31f
+                val vx = zCactusX + t * (logicalW - 20f)
+                val vy = zCactusY - sin(t * PI.toFloat()) * 78f
+                val wingFlap = sin(b * 1.9f) * 9f
+                drawZopilote(canvas, p, vx, vy, wingFlap, perched = false)
             }
         } else {
             // Vibrating / twinkling stars at night!
@@ -140,17 +148,15 @@ object MascotRenderer {
         canvas.drawRoundRect(RectF(cX + 16f, groundY - 82f, cX + 42f, groundY - 68f), 6f, 6f, p)
         canvas.drawRoundRect(RectF(cX + 30f, groundY - 110f, cX + 42f, groundY - 70f), 6f, 6f, p)
 
-        // Occasional NIGHT TECOLOTE (Owl): perched on cactus, then flies across & leaves!
+        // TECOLOTE (Owl): perched on cactus when idle, takes off & flies across sky during 8s tap burst!
         if (!isDay) {
-            val owlCycle = frameIndex % 20
-            if (owlCycle in 0..8) {
-                // Perched on cactus arm
+            if (!isBurst) {
                 drawTecolote(canvas, p, cX + 36f, groundY - 118f, flying = false, wingOffset = 0f)
-            } else if (owlCycle in 9..16) {
-                val t = (owlCycle - 9) / 7f
-                val ox = (cX + 36f) + t * (logicalW + 40f)
-                val oy = (groundY - 118f) - t * 62f + sin(owlCycle * 2.2f) * 6f
-                drawTecolote(canvas, p, ox, oy, flying = true, wingOffset = sin(owlCycle * 2.8f) * 10f)
+            } else if (burstFrame <= 26) {
+                val t = (burstFrame - 1) / 25f
+                val ox = (cX + 36f) + t * (logicalW + 30f)
+                val oy = (groundY - 118f) - t * 68f + sin(b * 1.4f) * 6f
+                drawTecolote(canvas, p, ox, oy, flying = true, wingOffset = sin(b * 2.2f) * 11f)
             }
         }
 
@@ -213,21 +219,23 @@ object MascotRenderer {
             canvas.drawCircle(fireX + sin(f * 3f) * 14f, fireY - 58f - (frameIndex % 5) * 6f, 2f, p)
         }
 
-        // 5. Daytime ALEBRIJE LIZARD or Nighttime DESERT MOUSE on the ground!
+        // 5. Daytime ALEBRIJE LIZARD or Nighttime DESERT MOUSE (rests when idle, moves during 8s tap burst!)
         if (isDay) {
-            val lizCycle = frameIndex % 16
-            if (lizCycle in 2..13) {
-                val lx = (cX + 28f) + (lizCycle - 2) * 12f
-                val ly = groundY + 12f + sin(lizCycle * 2.2f) * 1.5f
-                drawAlebrijeLizard(canvas, p, lx, ly, lizCycle)
+            val lx = if (isBurst) {
+                (cX + 24f) + sin(((burstFrame - 1) / 31f) * PI.toFloat()) * 135f
+            } else {
+                cX + 28f
             }
+            val ly = groundY + 12f + if (isBurst) sin(b * 2.2f) * 1.8f else 0f
+            drawAlebrijeLizard(canvas, p, lx, ly, if (isBurst) burstFrame else 0)
         } else {
-            val mouseCycle = frameIndex % 16
-            if (mouseCycle in 3..12) {
-                val mx = (logicalW - 46f) - (mouseCycle - 3) * 14f
-                val my = groundY + 10f
-                drawMouse(canvas, p, mx, my, mouseCycle)
+            val mx = if (isBurst) {
+                (logicalW - 46f) - sin(((burstFrame - 1) / 31f) * PI.toFloat()) * 150f
+            } else {
+                logicalW - 56f
             }
+            val my = groundY + 10f
+            drawMouse(canvas, p, mx, my, if (isBurst) burstFrame else 0)
         }
 
         // 6. Jarrito de Barro con Espuma de Pulque
@@ -253,7 +261,7 @@ object MascotRenderer {
 
         // 7. Character with BRIGHT WOVEN MEXICAN SARAPE (never dark!) shivering slightly at night!
         canvas.save()
-        canvas.translate(shiverX, shiverY)
+        canvas.translate(shiverX + manWoodLean, shiverY)
 
         val poncho = Path().apply {
             moveTo(charX - 58f, groundY + 4f)
@@ -318,7 +326,21 @@ object MascotRenderer {
         drawReferenceYellowSombrero(canvas, p)
         canvas.restore()
 
-        canvas.restore() // end shiver transform
+        canvas.restore() // end shiver/lean transform
+
+        // Daytime 8s burst: visible wooden branch moving from man to the woodpile!
+        if (isDay && isBurst) {
+            val t = (burstFrame - 1) / 31f
+            val bx = (charX + 28f) + t * 116f
+            val by = (groundY - 46f) + t * 34f
+            p.strokeWidth = 4.6f
+            p.strokeCap = Paint.Cap.ROUND
+            p.color = Color.parseColor("#78350F")
+            canvas.drawLine(bx, by, bx + 28f, by - 8f, p)
+            p.strokeWidth = 2.4f
+            p.color = Color.parseColor("#92400E")
+            canvas.drawLine(bx + 14f, by - 4f, bx + 20f, by - 14f, p)
+        }
 
         // 8. Thought Bubble coming from character's head
         if (showBubble) {
@@ -443,21 +465,33 @@ object MascotRenderer {
         p.style = Paint.Style.FILL
     }
 
-    private fun drawZopilote(canvas: Canvas, p: Paint, x: Float, y: Float, flap: Float) {
-        val wing = Path().apply {
-            moveTo(x, y)
-            quadTo(x - 14f, y - 10f - flap, x - 28f, y - 2f - flap)
-            quadTo(x - 14f, y + 4f, x, y + 4f)
-            quadTo(x + 14f, y + 4f, x + 28f, y - 2f - flap)
-            quadTo(x + 14f, y - 10f - flap, x, y)
-            close()
-        }
+    private fun drawZopilote(canvas: Canvas, p: Paint, x: Float, y: Float, flap: Float, perched: Boolean = false) {
         p.style = Paint.Style.FILL
-        p.color = Color.parseColor("#18181B")
-        canvas.drawPath(wing, p)
-        // Small red turkey-vulture head
-        p.color = Color.parseColor("#B91C1C")
-        canvas.drawCircle(x - 4f, y + 2f, 2.8f, p)
+        if (perched) {
+            // Compact dark body perched calmly on cactus
+            p.color = Color.parseColor("#18181B")
+            canvas.drawOval(RectF(x - 8f, y - 8f, x + 8f, y + 12f), p)
+            p.color = Color.parseColor("#27272A")
+            canvas.drawOval(RectF(x - 6f, y - 2f, x + 6f, y + 10f), p)
+            // Classic red turkey-vulture head + tiny beak
+            p.color = Color.parseColor("#B91C1C")
+            canvas.drawCircle(x + 1f, y - 10f, 4.2f, p)
+            p.color = Color.parseColor("#FDE68A")
+            canvas.drawCircle(x + 5f, y - 9f, 1.8f, p)
+        } else {
+            val wing = Path().apply {
+                moveTo(x, y)
+                quadTo(x - 14f, y - 10f - flap, x - 28f, y - 2f - flap)
+                quadTo(x - 14f, y + 4f, x, y + 4f)
+                quadTo(x + 14f, y + 4f, x + 28f, y - 2f - flap)
+                quadTo(x + 14f, y - 10f - flap, x, y)
+                close()
+            }
+            p.color = Color.parseColor("#18181B")
+            canvas.drawPath(wing, p)
+            p.color = Color.parseColor("#B91C1C")
+            canvas.drawCircle(x - 4f, y + 2f, 2.8f, p)
+        }
     }
 
     private fun drawAlebrijeLizard(canvas: Canvas, p: Paint, x: Float, y: Float, frame: Int) {
